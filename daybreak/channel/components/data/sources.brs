@@ -93,12 +93,8 @@ function normEspn(j as dynamic, team as object) as dynamic
             opp = aaOf(other.team).shortDisplayName
             if not isText(opp) then opp = strOrEmpty(aaOf(other.team).displayName)
             network = ""
-            ' the first network only: ESPN lists the national one first, and the
-            ' rest (streaming, team apps) only made the line too long to fit
-            for each b in arrOf(comp.broadcasts)
-                name = aaOf(aaOf(b).media).shortName
-                if isText(name) and network = "" then network = name
-            end for
+            ' one network: the best way to watch from here (lists ran off the line)
+            network = bestBroadcast(arrOf(comp.broadcasts), strOrEmpty(mine.homeAway))
             st = aaOf(aaOf(comp.status).type)
             venue = aaOf(comp.venue)
             zip = Left(strOrEmpty(aaOf(venue.address).zipCode), 5)
@@ -113,6 +109,34 @@ function normEspn(j as dynamic, team as object) as dynamic
 end function
 
 ' Google News queries, already URL-encoded (the build encodes family.json's).
+' The broadcast to show: national first, then our team's market (home or
+' away), then TV over streaming over a subscription package; ties keep
+' ESPN's order. E.g. Hawks at Pelicans: League Pass (Atlanta's way to
+' watch) over the Pelicans' own stream.
+function bestBroadcast(list as object, side as string) as string
+    best = ""
+    bestScore = -1
+    for each b in list
+        b = aaOf(b)
+        name = aaOf(b.media).shortName
+        if isText(name) and name <> ""
+            score = 0
+            market = strOrEmpty(aaOf(b.market).type)
+            if market = "National" then score = 100
+            if market <> "" and LCase(market) = LCase(side) then score = 50
+            kind = strOrEmpty(aaOf(b.type).shortName)
+            if kind = "TV" then score = score + 20
+            if kind = "Streaming" then score = score + 10
+            if kind = "Subscription Package" then score = score + 5
+            if score > bestScore
+                best = name
+                bestScore = score
+            end if
+        end if
+    end for
+    return best
+end function
+
 function newsQueries() as object
     return currentPlace().news.queries
 end function

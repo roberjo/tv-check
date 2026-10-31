@@ -115,9 +115,10 @@ sub buildBriefing(g as object, d as object)
     for each gm in games
         teamBadge(g, x + 36, yy, 64, gm)
         uiText(g, x + 120, yy - 2, fitName(g, gm.name, gm.shortName, 26, 600, w - 156), 26, 600, "Manrope", "#F4F1EA", w - 156)
-        tail = ""
-        if gm.network <> "" then tail = " · " + gm.network
-        uiText(g, x + 120, yy + 34, gameWhenShort(gm, d.today) + " · " + gm.detail + tail, 24, 400, "Manrope", "#A9B1C4", w - 156)
+        line = gameWhenShort(gm, d.today) + " · " + gm.detail
+        opts = [line]
+        if gm.network <> "" then opts = [line + " · " + gm.network, line] ' the network goes if it doesn't fit
+        uiText(g, x + 120, yy + 34, fitFirst(g, opts, 24, 400, w - 156), 24, 400, "Manrope", "#A9B1C4", w - 156)
         yy = yy + 86
     end for
     if games.Count() = 0 then uiText(g, x + 40, yy, "No games in the next two weeks.", 26, 400, "Manrope", "#A9B1C4", w - 80, "left", 2)

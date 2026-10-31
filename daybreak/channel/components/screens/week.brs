@@ -56,7 +56,7 @@ sub buildWeek(g as object, d as object)
             if tDay(gm.start) = day
                 head = tClock(gm.start)
                 if gm.tbd then head = "Time TBA"
-                items.Push({hitBox: false, head: head, body: gm.name + " " + gm.detail, sort: gm.start - day})
+                items.Push({hitBox: false, head: head, body: gm.name + " " + gm.detail, sort: gm.start - day, game: gm})
             end if
         end for
         if tWeekday(day) = 5
@@ -80,7 +80,13 @@ sub buildWeek(g as object, d as object)
                     yy = yy + chip.height + 10
                 else
                     uiText(g, x + 20, yy, it.head, 24, 400, "Manrope", "#A9B1C4", cw - 40)
-                    l = uiText(g, x + 20, yy + 30, it.body, 24, 600, "Manrope", "#F4F1EA", cw - 40, "left", bodyLines)
+                    body = it.body
+                    ' a college game that won't fit its lines gets the short name (word
+                    ' breaks waste about a fifth of each line)
+                    if it.game <> invalid and isText(it.game.shortName)
+                        body = fitName(g, body, it.game.shortName + " " + it.game.detail, 24, 600, Int((cw - 40) * bodyLines * 0.8))
+                    end if
+                    l = uiText(g, x + 20, yy + 30, body, 24, 600, "Manrope", "#F4F1EA", cw - 40, "left", bodyLines)
                     yy = yy + 42 + uiHeight(l, 24)
                 end if
                 shown = shown + 1

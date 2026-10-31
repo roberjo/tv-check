@@ -141,6 +141,7 @@ sub refresh(cfg as object)
         if m.refetch <> invalid then m.refetch.Delete(name)
     end for
     if changed and tNowUtc() - m.lastSave >= 600 then saveCache()
+    print "Daybreak: refreshed " + bySource.Count().ToStr() + " sources" ' (tv_smoke.py waits for the first)
 end sub
 
 ' Runs every request at once on one port; each gets code, body, ms and error.

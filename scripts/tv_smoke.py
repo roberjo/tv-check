@@ -4,7 +4,7 @@
 2. Installs daybreak/dist/daybreak.zip with deploy.py (asks first unless --yes),
    or with --no-install launches the installed dev app.
 3. Follows the dev console (port 8085) from the install on: waits for the first
-   screen, reads the playlist that DaybreakScene logs.
+   screen and the first data refresh, reads the playlist that DaybreakScene logs.
 4. Pauses the rotation, goes to the first screen through OK > Go to screen, then
    steps with Right, taking a screenshot of each into captures/screens/smoke-<time>/.
 5. Opens diagnostics (*), screenshots the status and live-graph pages, closes it.
@@ -166,6 +166,9 @@ def main():
             problems.append("no first screen within 2 minutes")
             raise SystemExit("Daybreak didn't show a screen within 2 minutes; see the console log.")
         print(first.strip())
+        # a warm start shows saved data at once; screenshots should show live data
+        refreshed = log.wait_for(r"Daybreak: refreshed \d+ sources", 90)
+        print(refreshed.strip() if refreshed else "no refresh logged within 90 s; continuing")
         time.sleep(3)
         playlist_line = log.last(r"Daybreak: playlist ")
         playlist = playlist_line.split("playlist ", 1)[1].strip().split(",") if playlist_line else []

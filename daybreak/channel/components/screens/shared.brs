@@ -171,8 +171,15 @@ end function
 ' one doesn't fit the width at this size and weight.
 function fitName(g as object, full as string, shortForm as dynamic, size as integer, weight as integer, width as integer) as string
     if not isText(shortForm) or shortForm = "" then return full
-    if uiTextWidth(g, full, size, weight) <= width then return full
-    return shortForm
+    return fitFirst(g, [full, shortForm], size, weight, width)
+end function
+
+' The first option that fits the width on one line, else the last one.
+function fitFirst(g as object, options as object, size as integer, weight as integer, width as integer) as string
+    for each o in options
+        if uiTextWidth(g, o, size, weight) <= width then return o
+    end for
+    return options[options.Count() - 1]
 end function
 
 function curbText(c as object) as string

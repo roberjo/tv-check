@@ -277,6 +277,13 @@ sub Main()
     recapTexts = labelTexts(buildScreen("recap", d))
     check("long college final shortened", recapTexts.DoesExist("LC women's soccer vs Agnes Scott"), true)
     check("short college final kept", recapTexts.DoesExist("Panthers men's soccer vs Covenant"), true)
+    ' broadcasts: national, then our market, then TV > streaming > subscription
+    bc = ParseJson("[{'media':{'shortName':'Pelicans.com'},'type':{'shortName':'Streaming'},'market':{'type':'Home'}},{'media':{'shortName':'NBA League Pass'},'type':{'shortName':'Subscription Package'},'market':{'type':'Away'}}]".Replace("'", Chr(34)))
+    check("our market over the other team's stream", bestBroadcast(bc, "away"), "NBA League Pass")
+    bc.Push(ParseJson("{'media':{'shortName':'NBA TV'},'type':{'shortName':'TV'},'market':{'type':'National'}}".Replace("'", Chr(34))))
+    check("national first", bestBroadcast(bc, "away"), "NBA TV")
+    check("no types: ESPN's order", bestBroadcast([{media: {shortName: "CBS"}}, {media: {shortName: "Paramount+"}}], "home"), "CBS")
+    check("game watch drops the network when it won't fit", fitFirst(gt, ["Today 12:45 PM · at Ole Miss · SEC Network", "Today 12:45 PM · at Ole Miss"], 24, 400, 380), "Today 12:45 PM · at Ole Miss")
     check("week titles wrap to 3 lines on a quiet day", maxLinesOf(buildScreen("week", d), "Science fair registration deadline"), 3)
     testSummary("screens")
 end sub

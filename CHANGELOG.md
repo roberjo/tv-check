@@ -9,7 +9,8 @@ All notable changes to Daybreak. The format follows [Keep a Changelog](https://k
 
 ### Fixed
 - **Truncated names and titles** (#97):
-  - Game listings show only the first network, the national one ("CBS", not "CBS, Paramount+").
+  - Game listings show one network: the national one, else the way to watch in your team's market, preferring TV over streaming over a subscription package. ESPN's type and market fields decide; their order breaks ties.
+  - Game watch drops the network from a line that wouldn't fit. Game day and Tonight still show it.
   - Week titles wrap to 3 lines on days with 3 items or fewer.
   - A college name that doesn't fit uses the short form ("LC women's volleyball").
   - The preview renderer's `--truncation` lists every label the TV would cut short.
