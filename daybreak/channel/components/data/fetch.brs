@@ -293,8 +293,9 @@ end function
 ' first refresh after an update refetches everything instead of waiting out
 ' each source's ttl on data in the old shape.
 '   3: 1.15, the first stamped cache (1.12 added venue ZIPs to sports)
+'   4: 1.16, sports keep only the first network
 function cacheSchema() as integer
-    return 3
+    return 4
 end function
 
 function cachePath() as string

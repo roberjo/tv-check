@@ -114,7 +114,7 @@ sub buildBriefing(g as object, d as object)
     games = briefingGames(d)
     for each gm in games
         teamBadge(g, x + 36, yy, 64, gm)
-        uiText(g, x + 120, yy - 2, gm.name, 26, 600, "Manrope", "#F4F1EA", w - 156)
+        uiText(g, x + 120, yy - 2, fitName(g, gm.name, gm.shortName, 26, 600, w - 156), 26, 600, "Manrope", "#F4F1EA", w - 156)
         tail = ""
         if gm.network <> "" then tail = " · " + gm.network
         uiText(g, x + 120, yy + 34, gameWhenShort(gm, d.today) + " · " + gm.detail + tail, 24, 400, "Manrope", "#A9B1C4", w - 156)

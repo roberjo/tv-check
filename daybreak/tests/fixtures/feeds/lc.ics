@@ -6,6 +6,11 @@ SUMMARY:[W] LaGrange College Men's Soccer vs Covenant College
 DESCRIPTION:[W] LaGrange College Men's Soccer vs Covenant College\nW 2-1\n
 END:VEVENT
 BEGIN:VEVENT
+DTSTART:20261017T220000Z
+SUMMARY:[L] LaGrange College Women's Soccer vs Agnes Scott College
+DESCRIPTION:[L] LaGrange College Women's Soccer vs Agnes Scott College\nL 0-1\n
+END:VEVENT
+BEGIN:VEVENT
 DTSTART:20261018T180000Z
 SUMMARY:LaGrange College Women's Volleyball vs Piedmont University
 END:VEVENT

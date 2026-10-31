@@ -65,6 +65,9 @@ sub buildWeek(g as object, d as object)
             end for
         end if
         items = sortStable(items, "sort")
+        ' titles wrap to 3 lines when the day has room for them, else 2
+        bodyLines = 2
+        if items.Count() <= 3 then bodyLines = 3
         yy = top + 150
         shown = 0
         for each it in items
@@ -72,12 +75,12 @@ sub buildWeek(g as object, d as object)
                 if it.hitBox
                     chip = uiCard(g, x + 12, yy - 8, cw - 24, 72, it.bg, "", 14)
                     uiText(g, x + 24, yy, it.head, 24, 700, "Manrope", it.color, cw - 48)
-                    l = uiText(g, x + 24, yy + 34, it.body, 24, 500, "Manrope", "#F4F1EA", cw - 48, "left", 2)
-                    chip.height = 34 + uiHeight(l, 24) + 22 ' grows to the body's real height (one or two lines)
+                    l = uiText(g, x + 24, yy + 34, it.body, 24, 500, "Manrope", "#F4F1EA", cw - 48, "left", bodyLines)
+                    chip.height = 34 + uiHeight(l, 24) + 22 ' grows to the body's real height
                     yy = yy + chip.height + 10
                 else
                     uiText(g, x + 20, yy, it.head, 24, 400, "Manrope", "#A9B1C4", cw - 40)
-                    l = uiText(g, x + 20, yy + 30, it.body, 24, 600, "Manrope", "#F4F1EA", cw - 40, "left", 2)
+                    l = uiText(g, x + 20, yy + 30, it.body, 24, 600, "Manrope", "#F4F1EA", cw - 40, "left", bodyLines)
                     yy = yy + 42 + uiHeight(l, 24)
                 end if
                 shown = shown + 1

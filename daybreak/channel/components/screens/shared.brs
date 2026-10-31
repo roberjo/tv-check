@@ -167,6 +167,14 @@ function gameWhenShort(gm as object, today as integer) as string
     return day + " " + tClock(gm.start).Replace(":00", "")
 end function
 
+' The game's name, or its short form ("LC women's volleyball") when the full
+' one doesn't fit the width at this size and weight.
+function fitName(g as object, full as string, shortForm as dynamic, size as integer, weight as integer, width as integer) as string
+    if not isText(shortForm) or shortForm = "" then return full
+    if uiTextWidth(g, full, size, weight) <= width then return full
+    return shortForm
+end function
+
 function curbText(c as object) as string
     return "Garbage + " + c.extra
 end function

@@ -81,7 +81,7 @@ def event(date_z, me, other, home, state, mine=None, theirs=None, network="", ti
         "competitors": [comp(me, "home" if home else "away", mine, mine_won),
                         comp(other, "away" if home else "home", theirs, not mine_won if mine is not None else None)],
         "status": {"type": {"state": state}},
-        "broadcasts": [{"media": {"shortName": network}}] if network else [],
+        "broadcasts": [{"media": {"shortName": n}} for n in network.split("|")] if network else [],  # "A|B": several, national first
         "timeValid": time_valid,
     }
     if venue:  # (stadium, city, state, ZIP), as ESPN's schedule gives it
@@ -95,7 +95,7 @@ def espn():
         "georgia": {"events": [
             event("2026-10-10T19:30Z", uga, team("333", "Alabama"), True, "post", 24, 21, "CBS"),
             event("2026-10-17T19:30Z", uga, au, False, "post", 27, 20, "ESPN"),
-            event("2026-10-31T19:30Z", uga, team("57", "Florida"), False, "pre", network="CBS"),
+            event("2026-10-31T19:30Z", uga, team("57", "Florida"), False, "pre", network="CBS|Paramount+"),
         ]},
         "auburn": {"events": [
             event("2026-10-10T16:00Z", au, team("145", "Ole Miss"), True, "post", 31, 17, "SECN"),
@@ -111,7 +111,7 @@ def espn():
                   venue=("Mercedes-Benz Stadium", "Atlanta", "GA", "30313-1591")),
         ]},
         "hawks": {"events": [
-            event("2026-10-21T23:30Z", team("1", "Hawks"), team("19", "Magic"), False, "pre", network="FDSSE"),
+            event("2026-10-21T23:30Z", team("1", "Hawks"), team("19", "Magic"), False, "pre", network="FDSSE|NBA League Pass"),
         ]},
         "braves": {"events": []},
     }
@@ -125,6 +125,8 @@ def lc_ics():
         "BEGIN:VCALENDAR", "VERSION:2.0",
         ev("20261017T180000Z", "[W] LaGrange College Men's Soccer vs Covenant College",
            "[W] LaGrange College Men's Soccer vs Covenant College\\nW 2-1\\n"),
+        ev("20261017T220000Z", "[L] LaGrange College Women's Soccer vs Agnes Scott College",
+           "[L] LaGrange College Women's Soccer vs Agnes Scott College\\nL 0-1\\n"),  # a long final (Recap)
         ev("20261018T180000Z", "LaGrange College Women's Volleyball vs Piedmont University"),
         ev("20261024T170000Z", "LaGrange College Football at Huntingdon College"),
         ev("20261025T170000Z", "CANCELLED LaGrange College Golf at Berry College"),

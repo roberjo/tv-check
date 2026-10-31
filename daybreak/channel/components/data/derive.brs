@@ -118,11 +118,13 @@ function deriveLc(events as dynamic, now as integer) as object
     out = {games: [], finals: []}
     c = currentPlace().college
     if events = invalid or c = invalid then return out
+    logo = ""
+    if isText(c.logo) and Left(c.logo, 8) = "https://" then logo = c.logo
     for each ev in events
         title = ev.title
         if ev.result <> ""
             if ev.start >= now - 36 * 3600 and ev.start <= now
-                out.finals.Push({team: c.team, color: c.color, won: (ev.result = "W"), score: ev.us + "–" + ev.them,
+                out.finals.Push({team: c.team, color: c.color, won: (ev.result = "W"), score: ev.us + "–" + ev.them, short: c.short, logo: logo,
                                  detail: lcShort(title), start: ev.start, pro: false, rivalry: false})
             end if
         else if not ev.allDay and ev.start >= now and ev.start <= now + 14 * 86400
@@ -134,7 +136,7 @@ function deriveLc(events as dynamic, now as integer) as object
                 sport = LCase(parts[0].Trim())
                 opp = ""
                 if parts.Count() > 1 then opp = lcShort(parts[1].Split(" - ")[0])
-                out.games.Push({name: c.team + " " + sport, short: c.short, color: c.color, accent: invalid,
+                out.games.Push({name: c.team + " " + sport, shortName: c.short + " " + sport, short: c.short, logo: logo, color: c.color, accent: invalid,
                                 start: ev.start, state: "pre", detail: sep.Trim() + " " + opp, network: "", tbd: false})
             end if
         end if

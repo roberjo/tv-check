@@ -34,7 +34,22 @@ sub Main()
     for each g in d.games
         if Left(g.name, 8) = "Panthers" then lcLogo = strOrEmpty(g.logo)
     end for
-    check("college games have no logo", lcLogo, "")
+    check("college games carry the college's logo", Left(lcLogo, 37), "https://images.sidearmdev.com/convert")
+    lcFinalLogo = ""
+    for each f in d.finals
+        if f.team = "Panthers" then lcFinalLogo = strOrEmpty(f.logo)
+    end for
+    check("college finals too", lcFinalLogo = lcLogo, true)
+    ' a logo that isn't HTTPS is ignored (the TV would refuse it anyway)
+    saved = m.place
+    m.place = currentPlace()
+    m.place.college = {name: "LaGrange College", short: "LC", team: "Panthers", color: "#8E1B24", ics: "x", logo: "http://example.com/lc.png"}
+    httpLogo = "none"
+    for each g in deriveLc(fresh("lc"), m.testNowWall).games
+        httpLogo = strOrEmpty(g.logo)
+    end for
+    check("an http logo is ignored", httpLogo, "")
+    m.place = saved
     ' weather at outdoor games: venue ZIPs from ESPN, geocoded once, forecast at kickoff
     check("venue from ESPN", first.venue + " " + first.zip + " " + first.outdoor.ToStr(), "Soldier Field 60605 true")
     check("roofed and indoor venues", outdoorVenue("football/nfl/teams/1", "Mercedes-Benz Stadium").ToStr() + " " + outdoorVenue("basketball/nba/teams/1", "State Farm Arena").ToStr() + " " + outdoorVenue("baseball/mlb/teams/15", "Truist Park").ToStr(), "false false true")
@@ -78,7 +93,7 @@ sub Main()
     for each f in d.finals
         finals.Push(f.team + " " + f.score)
     end for
-    check("finals newest first", finals.Join(", "), "Georgia 27–20, Auburn 20–27, Panthers 2–1")
+    check("finals newest first", finals.Join(", "), "Panthers 0–1, Georgia 27–20, Auburn 20–27, Panthers 2–1")
     ' calendar
     cal = []
     for each e in d.calendar

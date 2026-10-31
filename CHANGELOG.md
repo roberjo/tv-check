@@ -4,6 +4,16 @@ All notable changes to Daybreak. The format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+- **LaGrange College logo** on Game day cards, the Briefing's Game watch and the Recap. It replaces the "LC" text chip. College teams aren't on ESPN, so the logo comes from the college's athletics site: `place.college.logo`, an HTTPS PNG. Without it the chip stays.
+
+### Fixed
+- **Truncated names and titles** (#97):
+  - Game listings show only the first network, the national one ("CBS", not "CBS, Paramount+").
+  - Week titles wrap to 3 lines on days with 3 items or fewer.
+  - A college name that doesn't fit uses the short form ("LC women's volleyball").
+  - The preview renderer's `--truncation` lists every label the TV would cut short.
+
 ## [1.15.0] - 2026-10-31
 
 ### Fixed

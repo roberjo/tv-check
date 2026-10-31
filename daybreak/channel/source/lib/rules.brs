@@ -189,8 +189,11 @@ function placeDefaults() as object
         ],
         rivalry: ["Georgia", "Auburn"],
         lake: {name: "West Point Lake", site: "02339400", summerPool: 635, winterPool: 628, lowAlert: 626},
+        ' logo: the athletics site's logo, as PNG through Sidearm's image service (the
+        ' site's own file is WebP labeled image/png). Optional; without it, an "LC" chip.
         college: {name: "LaGrange College", short: "LC", team: "Panthers", color: "#8E1B24",
-                  ics: "https://lagrangepanthers.com/calendar.ashx/calendar.ics"},
+                  ics: "https://lagrangepanthers.com/calendar.ashx/calendar.ics",
+                  logo: "https://images.sidearmdev.com/convert?url=https%3a%2f%2fdbukjj6eu5tsf.cloudfront.net%2fsidearm.sites%2flagrange.sidearmsports.com%2fimages%2flogos%2fsite%2fsite.png&type=png"},
         news: {queries: ["%22LaGrange%22+GA+when%3A2d", "%22Troup+County%22+when%3A3d", "%22LaGrange+Daily+News%22+when%3A2d"],
                local: "lagrange|troup|west point|hogansville|callaway|pine mountain", ownSource: "LaGrange"},
         curbside: "lagrange",

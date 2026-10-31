@@ -54,7 +54,15 @@ sub Main()
     check("recap logo", posterUris(buildScreen("recap", d)).Count() > 0, true)
     g = buildScreen("briefing", d)
     check("briefing game watch: logos at full strength", posterUris(g, true).DoesExist("https://a.espncdn.com/i/teamlogos/nfl/500-dark/atl.png") and posterUris(g).Count() = 0, true)
-    check("briefing: college game keeps its text chip", labelTexts(g).DoesExist("LC"), true)
+    lcLogoUri = currentPlace().college.logo
+    check("briefing: college game shows the college's logo", posterUris(g, true).DoesExist(lcLogoUri) and not labelTexts(g).DoesExist("LC"), true)
+    check("game day: college card has its logo", posterUris(buildScreen("gameday", d)).DoesExist(lcLogoUri), true)
+    saved = m.place
+    m.place = currentPlace()
+    m.place.college.Delete("logo")
+    check("briefing: no college logo configured, the text chip", labelTexts(buildScreen("briefing", derive(cfg))).DoesExist("LC"), true)
+    m.place = saved
+    m.place.college.logo = lcLogoUri
     eve = {}
     eve.Append(d)
     eve.now = d.today + 19 * 3600
@@ -253,6 +261,23 @@ sub Main()
     g = buildScreen("week", d)
     check("low memory: no wallpaper", g.getChild(0).subtype() + " " + (g.findNode("photoCredit") = invalid).ToStr(), "Rectangle true")
     m.lowMemory = false
+    ' long names (#97): the first network only, short college names when they don't fit, 3-line Week titles
+    cfg = fixtureConfig()
+    d = derive(cfg)
+    check("first network only", aaOf(arrAt(m.cache.sports, 0)).events.Count() > 0 and Instr(1, FormatJson(m.cache.sports), "Paramount+") = 0, true)
+    hawksNet = ""
+    for each gm in d.games
+        if gm.name = "Hawks" then hawksNet = gm.network
+    end for
+    check("national network kept", hawksNet, "FDSSE")
+    gt = CreateObject("roSGNode", "Group")
+    check("a name that fits stays", fitName(gt, "Hawks", "HWK", 26, 600, 400), "Hawks")
+    check("a long name gets the short form", fitName(gt, "Panthers women's volleyball and more", "LC women's volleyball", 26, 600, 300), "LC women's volleyball")
+    check("no short form: the full name", fitName(gt, "Panthers women's volleyball and more", invalid, 26, 600, 300), "Panthers women's volleyball and more")
+    recapTexts = labelTexts(buildScreen("recap", d))
+    check("long college final shortened", recapTexts.DoesExist("LC women's soccer vs Agnes Scott"), true)
+    check("short college final kept", recapTexts.DoesExist("Panthers men's soccer vs Covenant"), true)
+    check("week titles wrap to 3 lines on a quiet day", maxLinesOf(buildScreen("week", d), "Science fair registration deadline"), 3)
     testSummary("screens")
 end sub
 
@@ -265,4 +290,14 @@ function smallest(node as object, least as integer) as integer
         least = smallest(node.getChild(i), least)
     end for
     return least
+end function
+
+' maxLines of the first label with this text, or -1.
+function maxLinesOf(node as object, text as string) as integer
+    if node.subtype() = "Label" and node.text = text then return node.maxLines
+    for i = 0 to node.getChildCount() - 1
+        n = maxLinesOf(node.getChild(i), text)
+        if n >= 0 then return n
+    end for
+    return -1
 end function

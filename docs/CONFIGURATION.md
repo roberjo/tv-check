@@ -64,7 +64,7 @@ Without a `place` block, Daybreak uses its LaGrange, Georgia defaults (`placeDef
 | `teams` | ESPN team schedules. `path` and `id` come from ESPN's site API URLs, e.g. `site.api.espn.com/apis/site/v2/sports/football/nfl/teams/1/schedule` |
 | `rivalry` | Two names from `teams`. A final between them becomes the "house divided" recap, and game day splits the screen |
 | `lake` | `{name, site, summerPool, winterPool, lowAlert}`: a USGS gauge site with parameter 00062 (lake elevation, ft) |
-| `college` | `{name, short, team, color, ics}`: a college athletics iCal feed whose titles start with `[W]`/`[L]` for results (Sidearm Sports sites) |
+| `college` | `{name, short, team, color, ics, logo}`: a college athletics iCal feed whose titles start with `[W]`/`[L]` for results (Sidearm Sports sites). `logo` (optional) is an HTTPS PNG or JPEG. Sidearm sites serve their logo as WebP, so use their converter: `https://images.sidearmdev.com/convert?url=<the site.png URL, encoded>&type=png`. Without it the team shows as a `short` chip |
 | `news` | Google News queries (plain text, which the build URL-encodes), a regex that a headline or source must match to count as local, and the town paper's name (very short headlines from it are section labels) |
 | `curbside` | `"lagrange"` (the built-in rules) or `null` |
 | `radar` | `{places: [{name, lat, lon}], water: [{name, lat, lon}]}`: town labels and water labels on the radar map. The TV projects them, and skips any that would sit under a card |

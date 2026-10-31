@@ -81,7 +81,7 @@ function posterUris(node as object, solid = false as boolean) as object
 end function
 
 sub collectLogos(node as object, out as object, solid as boolean)
-    if node.subtype() = "Poster" and Instr(1, node.uri, "/teamlogos/") > 0
+    if node.subtype() = "Poster" and Left(node.uri, 8) = "https://" and Instr(1, node.uri, "/radar") = 0 and Instr(1, node.uri, "ows?") = 0
         if (solid and node.opacity = 1) or (not solid and node.opacity <= 0.25) then out[node.uri] = true
     end if
     for i = 0 to node.getChildCount() - 1

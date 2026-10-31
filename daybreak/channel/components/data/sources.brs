@@ -93,12 +93,11 @@ function normEspn(j as dynamic, team as object) as dynamic
             opp = aaOf(other.team).shortDisplayName
             if not isText(opp) then opp = strOrEmpty(aaOf(other.team).displayName)
             network = ""
+            ' the first network only: ESPN lists the national one first, and the
+            ' rest (streaming, team apps) only made the line too long to fit
             for each b in arrOf(comp.broadcasts)
                 name = aaOf(aaOf(b).media).shortName
-                if isText(name)
-                    if network <> "" then network = network + ", "
-                    network = network + name
-                end if
+                if isText(name) and network = "" then network = name
             end for
             st = aaOf(aaOf(comp.status).type)
             venue = aaOf(comp.venue)

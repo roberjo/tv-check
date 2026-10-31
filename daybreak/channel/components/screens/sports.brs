@@ -62,7 +62,10 @@ sub buildRecap(g as object, d as object)
             uiCard(g, rx + 40, yy, 60, 42, bg, "", 10)
             uiText(g, rx + 70, yy + 5, wl, 24, 800, "Manrope", fg, 60, "center")
             label = f.team + " " + f.detail
-            if not f.pro then label = f.team + " " + sportCase(f.detail)
+            if not f.pro
+                label = f.team + " " + sportCase(f.detail)
+                if isText(f.short) then label = fitName(g, label, f.short + " " + sportCase(f.detail), 26, 600, rw - 300)
+            end if
             uiText(g, rx + 124, yy + 4, label, 26, 600, "Manrope", "#F4F1EA", rw - 300)
             uiText(g, rx + rw - 40, yy, f.score, 32, 400, "Outfit", "#F4F1EA", 150, "right")
             yy = yy + 64
@@ -189,7 +192,7 @@ sub buildGameday(g as object, d as object)
         uiCard(g, x, 830, cw, 190)
         teamLogo(g, gm.logo, x + cw - 140, 856, 120, 0.18)
         uiCard(g, x + 36, 866, 18, 18, gm.color, "", 10)
-        uiText(g, x + 66, 856, gm.name, 26, 700, "Manrope", "#F4F1EA", cw - 100)
+        uiText(g, x + 66, 856, fitName(g, gm.name, gm.shortName, 26, 700, cw - 100), 26, 700, "Manrope", "#F4F1EA", cw - 100)
         uiText(g, x + 36, 900, gameWhenShort(gm, d.today), 34, 400, "Outfit", "#F4F1EA", cw - 72)
         uiText(g, x + 36, 958, gm.detail, 24, 400, "Manrope", "#A9B1C4", cw - 72)
     end for

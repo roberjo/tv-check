@@ -76,6 +76,6 @@ sub Main()
         end if
     end for
     lc = icsParse(ReadAsciiFile("pkg:/feeds/lc.ics"))
-    check("college feed parses", lc.Count().ToStr() + " " + lc[0].summary, "4 [W] LaGrange College Men's Soccer vs Covenant College")
+    check("college feed parses", lc.Count().ToStr() + " " + lc[0].summary, "5 [W] LaGrange College Men's Soccer vs Covenant College")
     testSummary("lib")
 end sub
