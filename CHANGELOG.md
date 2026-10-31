@@ -7,6 +7,8 @@ All notable changes to Daybreak. The format follows [Keep a Changelog](https://k
 ### Added
 - **LaGrange College logo** on Game day cards, the Briefing's Game watch and the Recap. It replaces the "LC" text chip. College teams aren't on ESPN, so the logo comes from the college's athletics site: `place.college.logo`, an HTTPS PNG. Without it the chip stays.
 
+- **Game day matchup** (#94): before the game, each panel shows "Falcons 3–4 at Buccaneers 5–2" with both logos (the opponent's faint) in place of the "at Buccaneers" line, and the last meeting if it's in this season's schedule ("Last met Sep 20: won 24–20"). Records come from the team's schedule. ESPN's schedules rarely give the opponent's record before a game, so it shows only when they do. A long pairing drops the logos, then the records, to fit. The rivalry split is unchanged.
+
 ### Changed
 - **Tonight on a quiet night** (#95): the card shows tomorrow's first plan, sunrise and sunset, the morning low ("50° at the bus stop. Jacket weather.", or a frost hint), and the next tracked game, instead of one line in an empty card.
 - **No more "Your evening apps" row** (#96): Daybreak doesn't launch apps, so the six tiles looked like buttons that did nothing. In their place is an **Overnight** card: six hours, two apart, with any rain, and the night's lowest temperature over every hour.

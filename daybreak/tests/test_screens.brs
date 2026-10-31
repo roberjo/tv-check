@@ -74,6 +74,35 @@ sub Main()
     m.lowMemory = false
     ' weather at outdoor games
     check("game day: weather at game time", labelTexts(buildScreen("gameday", d)).DoesExist("Game time: 53°, light rain, 70% chance of rain"), true)
+    ' the matchup: records, both logos (the opponent's faint), the last meeting
+    gd = buildScreen("gameday", d)
+    texts = labelTexts(gd)
+    check("matchup: records", texts.DoesExist("Falcons 1–1").ToStr() + " " + texts.DoesExist("at").ToStr() + " " + texts.DoesExist("Bears 4–2").ToStr(), "true true true")
+    check("matchup: last meeting", texts.DoesExist("Last met Sep 20: won 24–20"), true)
+    o = posterOpacity(gd, "https://a.espncdn.com/i/teamlogos/nfl/500-dark/chi.png")
+    check("matchup: opponent logo, faint", o > 0.3 and o < 0.7, true)
+    check("matchup: our logo at full strength", posterUris(gd, true).DoesExist("https://a.espncdn.com/i/teamlogos/nfl/500-dark/atl.png"), true)
+    bare = {}
+    bare.Append(d.games[0])
+    bare.rec = ""
+    bare.oppRec = ""
+    bare.last = invalid
+    bare.oppLogo = ""
+    one = {}
+    one.Append(d)
+    one.games = [bare]
+    texts = labelTexts(buildScreen("gameday", one))
+    check("matchup: no records, no last meeting", texts.DoesExist("Falcons").ToStr() + " " + texts.DoesExist("Bears").ToStr() + " " + texts.DoesExist("Last met").ToStr(), "true true false")
+    long = {}
+    long.Append(d.games[0])
+    long.name = "Mississippi State Bulldogs"
+    long.opp = "Louisiana-Monroe Warhawks"
+    other = {}
+    other.Append(d.games[0])
+    other.name = "Georgia"
+    one.games = [long, other] ' two panels at once: half the width each
+    gd = buildScreen("gameday", one)
+    check("matchup: a long pairing drops the records to fit", labelTexts(gd).DoesExist("Louisiana-Monroe Warhawks 4–2"), false)
     texts = labelTexts(buildScreen("weekend", d))
     check("weekend: no forecast under a roof", texts.DoesExist("Falcons vs Seahawks"), true)
     ' loading skeleton

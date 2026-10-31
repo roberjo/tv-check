@@ -76,7 +76,7 @@ function espnLogo(j as dynamic) as string
     return u.Replace("/500/", "/500-dark/")
 end function
 
-' ESPN schedule -> [{start, state, home, opp, network, tbd, won, my, their}]
+' ESPN schedule -> [{start, state, home, opp, oppLogo, oppRec, network, tbd, won, my, their}]
 function normEspn(j as dynamic, team as object) as dynamic
     if type(aaOf(j).events) <> "roArray" then return invalid
     out = []
@@ -101,11 +101,20 @@ function normEspn(j as dynamic, team as object) as dynamic
             if not CreateObject("roRegex", "^\d{5}$", "").IsMatch(zip) then zip = ""
             out.Push({venue: strOrEmpty(venue.fullName), zip: zip,
                       start: tUtcIsoToWall(ev.date), state: strOrEmpty(st.state), home: (mine.homeAway = "home"),
-                      opp: opp, network: network, tbd: isFalse(comp.timeValid), won: isTrue(mine.winner),
+                      opp: opp, oppLogo: espnLogo({team: other.team}), oppRec: recordOf(other),
+                      network: network, tbd: isFalse(comp.timeValid), won: isTrue(mine.winner),
                       my: scoreOf(mine), their: scoreOf(other), status: strOrEmpty(st.shortDetail)})
         end if
     end for
     return out
+end function
+
+' A competitor's overall record ("5-2" -> "5–2"), or "" when ESPN gives none
+' (schedules usually have records only on finished games).
+function recordOf(c as object) as string
+    r = strOrEmpty(aaOf(arrAt(c.record, 0)).displayValue)
+    if not CreateObject("roRegex", "^\d+-\d+(-\d+)?$", "").IsMatch(r) then return ""
+    return r.Replace("-", "–")
 end function
 
 ' Google News queries, already URL-encoded (the build encodes family.json's).

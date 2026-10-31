@@ -31,11 +31,14 @@ function deriveSports(all as dynamic, now as integer) as object
         team = entry.team
         w = 0
         l = 0
+        mine = [] ' this team's upcoming games, for the record once it's counted
+        met = {} ' opponent -> the latest final against them (schedules are in date order)
         for each ev in entry.events
             detail = "at " + ev.opp
             if ev.home then detail = "vs " + ev.opp
             if ev.state = "post"
                 if ev.won then w = w + 1 else l = l + 1
+                met[ev.opp] = {won: ev.won, my: ev.my, their: ev.their, start: ev.start}
                 if ev.start >= now - 36 * 3600
                     rivalry = rivA <> "" and (ev.opp = rivA or ev.opp = rivB) and (team.name = rivA or team.name = rivB)
                     out.finals.Push({team: team.name, color: team.color, won: ev.won, score: ev.my + "–" + ev.their, detail: detail,
@@ -63,10 +66,18 @@ function deriveSports(all as dynamic, now as integer) as object
                 out.games.Push({name: team.name, short: team.short, color: team.color, accent: team.accent, logo: strOrEmpty(entry.logo),
                                 start: ev.start, state: ev.state, detail: detail, network: ev.network, tbd: ev.tbd,
                                 my: ev.my, their: ev.their, status: ev.status, venue: strOrEmpty(ev.venue),
-                                zip: strOrEmpty(ev.zip), outdoor: outdoorVenue(team.path, strOrEmpty(ev.venue))})
+                                zip: strOrEmpty(ev.zip), outdoor: outdoorVenue(team.path, strOrEmpty(ev.venue)),
+                                opp: ev.opp, home: ev.home, oppLogo: strOrEmpty(ev.oppLogo), oppRec: strOrEmpty(ev.oppRec),
+                                last: met[ev.opp], rec: ""})
+                mine.Push(out.games[out.games.Count() - 1])
             end if
         end for
         out.records[team.key] = w.ToStr() + "–" + l.ToStr()
+        if w + l > 0
+            for each gm in mine
+                gm.rec = out.records[team.key]
+            end for
+        end if
     end for
     return out
 end function

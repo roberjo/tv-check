@@ -65,21 +65,27 @@ def wallpapers():
         {"id": "no-screens", "file": "img/no-screens.jpg"}]}
 
 
-def team(tid, name):
-    return {"id": tid, "displayName": name, "shortDisplayName": name}
+def team(tid, name, abbr=None, league="nfl"):
+    t = {"id": tid, "displayName": name, "shortDisplayName": name}
+    if abbr:  # schedules give each competitor's logos, the 500 one first
+        t["logos"] = [{"href": f"https://a.espncdn.com/i/teamlogos/{league}/500/{abbr}.png"},
+                      {"href": f"https://a.espncdn.com/i/teamlogos/{league}/500-dark/{abbr}.png"}]
+    return t
 
 
-def event(date_z, me, other, home, state, mine=None, theirs=None, network="", time_valid=True, venue=None):
-    def comp(t, side, score, won):
+def event(date_z, me, other, home, state, mine=None, theirs=None, network="", time_valid=True, venue=None, their_record=None):
+    def comp(t, side, score, won, record=None):
         c = {"team": t, "homeAway": side}
         if score is not None:
             c["score"] = {"displayValue": str(score)}
             c["winner"] = won
+        if record:  # overall, home, away, as ESPN lists them
+            c["record"] = [{"type": "total", "displayValue": record}, {"type": "home", "displayValue": "2-1"}]
         return c
     mine_won = mine is not None and mine > theirs
     competition = {
         "competitors": [comp(me, "home" if home else "away", mine, mine_won),
-                        comp(other, "away" if home else "home", theirs, not mine_won if mine is not None else None)],
+                        comp(other, "away" if home else "home", theirs, not mine_won if mine is not None else None, their_record)],
         "status": {"type": {"state": state}},
         "broadcasts": [{"media": {"shortName": n}} for n in network.split("|")] if network else [],  # "A|B": several, national first
         "timeValid": time_valid,
@@ -104,9 +110,10 @@ def espn():
                   venue=("Jordan-Hare Stadium", "Auburn", "AL", "36849")),
         ]},
         "falcons": {"events": [
+            event("2026-09-20T17:00Z", team("1", "Falcons"), team("3", "Bears", "chi"), True, "post", 24, 20, "CBS"),  # the last meeting
             event("2026-10-11T17:00Z", team("1", "Falcons"), team("29", "Panthers"), True, "post", 17, 23, "Fox"),
-            event("2026-10-18T17:00Z", team("1", "Falcons"), team("3", "Bears"), False, "pre", network="Fox",
-                  venue=("Soldier Field", "Chicago", "IL", "60605")),
+            event("2026-10-18T17:00Z", team("1", "Falcons"), team("3", "Bears", "chi"), False, "pre", network="Fox",
+                  venue=("Soldier Field", "Chicago", "IL", "60605"), their_record="4-2"),
             event("2026-10-25T17:00Z", team("1", "Falcons"), team("26", "Seahawks"), True, "pre", network="CBS",
                   venue=("Mercedes-Benz Stadium", "Atlanta", "GA", "30313-1591")),
         ]},

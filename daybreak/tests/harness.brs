@@ -89,6 +89,16 @@ sub collectLogos(node as object, out as object, solid as boolean)
     end for
 end sub
 
+' The opacity of the first Poster showing uri, or -1 when there is none.
+function posterOpacity(node as object, uri as string) as float
+    if node.subtype() = "Poster" and node.uri = uri then return node.opacity
+    for i = 0 to node.getChildCount() - 1
+        o = posterOpacity(node.getChild(i), uri)
+        if o >= 0 then return o
+    end for
+    return -1
+end function
+
 ' Every label's text in a built screen, as a set.
 function labelTexts(node as object) as object
     out = {}

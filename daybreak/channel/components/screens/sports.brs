@@ -163,7 +163,10 @@ sub buildGameday(g as object, d as object)
         size = 160
         if panels.Count() = 2 then size = 132
         uiText(g, tx, 110, gm.name, size, 600, "Outfit", "#F4F1EA", Int(pw) - 224, align)
-        uiText(g, tx, 130 + size + 20, gm.detail, 34, 500, "Manrope", "#F4F1EA", Int(pw) - 224, align)
+        ' before the game, the matchup line says "at Bears" with both logos and records
+        shown = false
+        if gm.state <> "in" then shown = matchup(g, gm, tx, 130 + size + 30, Int(pw) - 224, align)
+        if not shown then uiText(g, tx, 130 + size + 20, gm.detail, 34, 500, "Manrope", "#F4F1EA", Int(pw) - 224, align)
         if gm.state = "in"
             uiText(g, tx, 520, gm.my + "–" + gm.their, 120, 500, "Outfit", "#F4F1EA", Int(pw) - 224, align)
             if gm.status <> invalid and gm.status <> "" then uiText(g, tx, 400, gm.status, 34, 600, "Manrope", "#F4F1EA", Int(pw) - 224, align)
@@ -197,3 +200,59 @@ sub buildGameday(g as object, d as object)
         uiText(g, x + 36, 958, gm.detail, 24, 400, "Manrope", "#A9B1C4", cw - 72)
     end for
 end sub
+
+' The middle of a Game day panel: "[logo] Falcons 3–4 at [logo] Buccaneers 5–2",
+' the opponent's logo faint, records only when known, then the last meeting
+' if it's in this season's schedule. Drops the logos, then the records, to fit.
+function matchup(g as object, gm as object, tx as float, y as float, width as integer, align as string) as boolean
+    if not isText(gm.opp) or gm.opp = "" then return false
+    joiner = "at"
+    if gm.home then joiner = "vs"
+    usText = gm.name
+    themText = gm.opp
+    if isText(gm.rec) and gm.rec <> "" then usText = usText + " " + gm.rec
+    if isText(gm.oppRec) and gm.oppRec <> "" then themText = themText + " " + gm.oppRec
+    logos = m.lowMemory <> true and isText(gm.logo) and gm.logo <> "" and isText(gm.oppLogo) and gm.oppLogo <> ""
+    ls = 56
+    gap = 14
+    size = 34
+    wUs = uiTextWidth(g, usText, size, 600)
+    wJoin = uiTextWidth(g, joiner, size, 400) + 2 * gap
+    wThem = uiTextWidth(g, themText, size, 600)
+    total = wUs + wJoin + wThem
+    if logos then total = total + 2 * (ls + gap)
+    if total > width and logos
+        logos = false
+        total = wUs + wJoin + wThem
+    end if
+    if total > width
+        usText = gm.name
+        themText = gm.opp
+        wUs = uiTextWidth(g, usText, size, 600)
+        wThem = uiTextWidth(g, themText, size, 600)
+        total = wUs + wJoin + wThem
+    end if
+    x = tx
+    if align = "right" then x = tx - total
+    ty = y + (ls - size * 1.3) / 2
+    if logos
+        teamLogo(g, gm.logo, x, y, ls, 1.0)
+        x = x + ls + gap
+    end if
+    uiText(g, x, ty, usText, size, 600, "Manrope", "#F4F1EA")
+    x = x + wUs + gap
+    uiText(g, x, ty, joiner, size, 400, "Manrope", "#F4F1EA")
+    x = x + wJoin - gap
+    if logos
+        teamLogo(g, gm.oppLogo, x, y, ls, 0.45)
+        x = x + ls + gap
+    end if
+    uiText(g, x, ty, themText, size, 600, "Manrope", "#F4F1EA")
+    last = gm.last
+    if last <> invalid
+        word = "lost "
+        if last.won then word = "won "
+        uiText(g, tx, y + ls + 18, "Last met " + tShortDate(last.start) + ": " + word + last.my + "–" + last.their, 28, 500, "Manrope", "#F4F1EA", width, align)
+    end if
+    return true
+end function
