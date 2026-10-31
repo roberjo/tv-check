@@ -17,6 +17,7 @@ All notable changes to Daybreak. The format follows [Keep a Changelog](https://k
 - Tonight's "Coming up" fits the titles by measuring the day name, and lists up to 4 items when there's room.
 
 ### Fixed
+- The Briefing's family calendar steps a long title down to 24 px instead of cutting it ("Education Committee Meeti…").
 - **Tonight with no forecast** (for example, after more than 3 hours without weather) no longer fails to build. It shows "No forecast right now".
 - **Truncated names and titles** (#97):
   - Game listings show one network: the national one, else the way to watch in your team's market, preferring TV over streaming over a subscription package. ESPN's type and market fields decide; their order breaks ties.

@@ -99,7 +99,12 @@ sub buildBriefing(g as object, d as object)
             r = rows[i]
             shownRefs[r.ref] = true
             uiText(g, x + 40, yy, r.when, 24, 700, "Manrope", "#F4A259", w - 80)
-            uiText(g, x + 40, yy + 30, r.title, 28, 600, "Manrope", "#F4F1EA", w - 80)
+            ' a long title steps down to 24 px before the label cuts it
+            ts = 28
+            while ts > 24 and uiTextWidth(g, r.title, ts, 600) > w - 80
+                ts = ts - 2
+            end while
+            uiText(g, x + 40, yy + 30 + (28 - ts) / 2, r.title, ts, 600, "Manrope", "#F4F1EA", w - 80)
             uiDot(g, x + 47, yy + 82, 6, r.color)
             uiText(g, x + 64, yy + 67, r.sub, 24, 400, "Manrope", "#A9B1C4", w - 104)
             yy = yy + 108

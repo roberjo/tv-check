@@ -116,6 +116,22 @@ sub Main()
     check("briefing rows in time order", whens.Join(" | "), "Today 6 PM Family photo with Grandma | Tomorrow Garbage + yard waste | Tuesday 4 PM Casey band rehearsal | Friday Science fair registration deadline")
     texts = labelTexts(buildScreen("briefing", d))
     check("briefing heads-up has no repeats", texts.DoesExist("Rain likely Tuesday from about noon (65%).") and not texts.DoesExist("Tomorrow: garbage plus yard waste (no grass clippings). Curb by 7 AM."), true)
+    ' a long calendar title steps down in size instead of being cut
+    longCal = {}
+    longCal.Append(d)
+    longCal.calendar = []
+    for each e in d.calendar
+        longCal.calendar.Push(e)
+    end for
+    first = {}
+    first.Append(longCal.calendar[0])
+    first.title = "Parent Teacher Organization Committee Meeting"
+    first.start = d.now + 3600
+    first.allDay = false
+    longCal.calendar[0] = first
+    sz = labelSize(buildScreen("briefing", longCal), first.title)
+    check("briefing: a long calendar title shrinks to fit", sz >= 24 and sz < 28, true)
+    check("briefing: a short title keeps 28 px", labelSize(buildScreen("briefing", d), "Family photo with Grandma"), 28)
     ' late night: a dark scrim over the screen, the clock above it
     late = {}
     late.Append(d)
@@ -382,4 +398,14 @@ function maxLinesOf(node as object, text as string) as integer
         if n >= 0 then return n
     end for
     return -1
+end function
+
+' The font size of the first label showing text, or 0.
+function labelSize(node as object, text as string) as integer
+    if node.subtype() = "Label" and node.text = text then return node.font.size
+    for i = 0 to node.getChildCount() - 1
+        z = labelSize(node.getChild(i), text)
+        if z > 0 then return z
+    end for
+    return 0
 end function
