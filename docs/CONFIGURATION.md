@@ -5,7 +5,7 @@ Daybreak reads two private files at build time. Both are gitignored, and `build_
 | File | Holds |
 |---|---|
 | `.env` | TV address and dev-installer password, the family calendar's secret iCal URL, `GENTLE_NEWS` |
-| `config/family.json` | Household name, members, curbside day, evening apps and, optionally, `place` |
+| `config/family.json` | Household name, members, curbside day and, optionally, `place` |
 
 Start from `.env.example` and `config/family.example.json`.
 

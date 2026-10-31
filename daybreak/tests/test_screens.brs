@@ -285,6 +285,27 @@ sub Main()
     check("no types: ESPN's order", bestBroadcast([{media: {shortName: "CBS"}}, {media: {shortName: "Paramount+"}}], "home"), "CBS")
     check("game watch drops the network when it won't fit", fitFirst(gt, ["Today 12:45 PM · at Ole Miss · SEC Network", "Today 12:45 PM · at Ole Miss"], 24, 400, 380), "Today 12:45 PM · at Ole Miss")
     check("week titles wrap to 3 lines on a quiet day", maxLinesOf(buildScreen("week", d), "Science fair registration deadline"), 3)
+    ' Tonight (#95, #96): a quiet evening fills its card; no app tiles that look like buttons
+    cfg = fixtureConfig()
+    m.testNowUtc = m.testNowUtc + 9 * 3600
+    m.testNowWall = m.testNowWall + 9 * 3600
+    for each k in m.fetched
+        m.fetched[k] = m.testNowUtc ' as if just refreshed
+    end for
+    eve = derive(cfg)
+    tt = labelTexts(buildScreen("tonight", eve))
+    check("quiet night: the four facts", tt.DoesExist("TOMORROW") and tt.DoesExist("SUNRISE") and tt.DoesExist("MORNING") and tt.DoesExist("NEXT GAME"), true)
+    check("no app tiles", tt.DoesExist("YOUR EVENING APPS") or tt.DoesExist("Netflix"), false)
+    check("overnight row", tt.DoesExist("OVERNIGHT"), true)
+    slots = overnightHours(eve)
+    check("overnight: 6 hours, 2 apart", slots.Count().ToStr() + " " + ((slots[5].t - slots[0].t) \ 3600).ToStr(), "6 10")
+    check("morning hints", morningHint(30) + "|" + morningHint(35) + "|" + morningHint(45) + "|" + morningHint(60), ". Frost likely: cover plants.|. Frost possible.|. Jacket weather.|")
+    facts = quietFacts(eve)
+    check("next game named", Left(facts[facts.Count() - 1].value, 5), "Hawks")
+    eve.weather = invalid
+    check("no weather: tomorrow and the next game only", quietFacts(eve).Count(), 2)
+    check("no weather: no overnight", overnightHours(eve).Count(), 0)
+    check("tonight without weather still builds", labelTexts(buildScreen("tonight", eve)).DoesExist("No forecast right now"), true)
     testSummary("screens")
 end sub
 

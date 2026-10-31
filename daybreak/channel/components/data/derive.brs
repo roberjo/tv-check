@@ -5,7 +5,7 @@
 function derive(cfg as object) as object
     now = tNowWall()
     today = tDay(now)
-    d = {version: tNowUtc(), now: now, today: today, household: cfg.household, city: cfg.city, members: cfg.members, apps: cfg.apps}
+    d = {version: tNowUtc(), now: now, today: today, household: cfg.household, city: cfg.city, members: cfg.members}
     d.place = currentPlace()
     d.home = {lat: cfg.lat, lon: cfg.lon}
     d.weather = fresh("weather")

@@ -7,7 +7,14 @@ All notable changes to Daybreak. The format follows [Keep a Changelog](https://k
 ### Added
 - **LaGrange College logo** on Game day cards, the Briefing's Game watch and the Recap. It replaces the "LC" text chip. College teams aren't on ESPN, so the logo comes from the college's athletics site: `place.college.logo`, an HTTPS PNG. Without it the chip stays.
 
+### Changed
+- **Tonight on a quiet night** (#95): the card shows tomorrow's first plan, sunrise and sunset, the morning low ("50° at the bus stop. Jacket weather.", or a frost hint), and the next tracked game, instead of one line in an empty card.
+- **No more "Your evening apps" row** (#96): Daybreak doesn't launch apps, so the six tiles looked like buttons that did nothing. In their place is an **Overnight** card: six hours, two apart, with any rain, and the night's lowest temperature over every hour.
+  - The `apps` list in family.json is no longer used.
+- Tonight's "Coming up" fits the titles by measuring the day name, and lists up to 4 items when there's room.
+
 ### Fixed
+- **Tonight with no forecast** (for example, after more than 3 hours without weather) no longer fails to build. It shows "No forecast right now".
 - **Truncated names and titles** (#97):
   - Game listings show one network: the national one, else the way to watch in your team's market, preferring TV over streaming over a subscription package. ESPN's type and market fields decide; their order breaks ties.
   - Game watch drops the network from a line that wouldn't fit. Game day and Tonight still show it.

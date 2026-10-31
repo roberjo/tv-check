@@ -122,7 +122,6 @@ function DaybreakConfig() as object
         place: ParseJson({brs_str(place_json())}),
         chores: ParseJson({brs_str(chores_json())}),
         gentleNews: {"false" if env.get("GENTLE_NEWS", "1").strip() == "0" else "true"},
-        apps: [{", ".join(brs_str(a) for a in family.get("apps", [])[:6])}],
         calendarUrl: {brs_str(env.get("FAMILY_CALENDAR_ICS", ""))},
         members: [{members}]
     }}

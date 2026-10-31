@@ -47,14 +47,6 @@
   "curbside": {
     "weekday": "Monday"
   },
-  "apps": [
-    "Netflix",
-    "YouTube",
-    "Prime Video",
-    "Disney+",
-    "Hulu",
-    "Max"
-  ],
   "chores": [
     {
       "task": "Dishes after dinner",

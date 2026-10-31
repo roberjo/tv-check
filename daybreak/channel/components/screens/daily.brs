@@ -243,29 +243,42 @@ sub buildTonight(g as object, d as object)
     else
         uiCard(g, gx(1), top, gw(7), 520, "#131729", "#222842", 32)
         uiLabel(g, gx(1) + 56, top + 54, "Tonight", 24, "#B3A6F2")
-        title = "A quiet night in"
-        sub2 = "Nothing else on the family calendar tonight."
+        tonight = invalid
         for each e in d.calendar
-            if tDay(e.start) = d.today and e.start >= d.now and title = "A quiet night in"
-                title = e.title
-                sub2 = tClock(e.start)
-            end if
+            if tonight = invalid and tDay(e.start) = d.today and e.start >= d.now then tonight = e
         end for
-        uiText(g, gx(1) + 56, top + 120, title, 80, 500, "Outfit", "#F4F1EA", gw(7) - 112, "left", 2)
-        uiText(g, gx(1) + 56, top + 330, sub2, 30, 400, "Manrope", "#A9B1C4", gw(7) - 112)
+        if tonight <> invalid
+            uiText(g, gx(1) + 56, top + 120, tonight.title, 80, 500, "Outfit", "#F4F1EA", gw(7) - 112, "left", 2)
+            uiText(g, gx(1) + 56, top + 330, tClock(tonight.start), 30, 400, "Manrope", "#A9B1C4", gw(7) - 112)
+        else
+            ' a quiet night: what's useful to know before bed, in a 2x2 grid
+            uiText(g, gx(1) + 56, top + 96, "A quiet night in", 56, 500, "Outfit", "#F4F1EA", gw(7) - 112)
+            facts = quietFacts(d)
+            colW = (gw(7) - 112 - 48) \ 2
+            for i = 0 to facts.Count() - 1
+                fx = gx(1) + 56 + (i mod 2) * (colW + 48)
+                fy = top + 210 + (i \ 2) * 150
+                uiText(g, fx, fy, UCase(facts[i].label), 24, 700, "Manrope", "#B3A6F2", colW)
+                uiText(g, fx, fy + 36, facts[i].value, 28, 500, "Manrope", "#F4F1EA", colW, "left", 2)
+            end for
+        end if
     end if
     rx = gx(8)
     rw = gw(5)
-    lo = d.weather.temp
-    for each hr in d.weather.hours
-        if hr.t > d.now and hr.t <= d.now + 10 * 3600 and hr.temp < lo then lo = hr.temp
-    end for
     uiCard(g, rx, top, rw, 220)
     cardLabel(g, rx + 40, top + 38, rw - 80, "Tonight", "#A9B1C4", asOfText(d, "weather"))
     uiImage(g, "pkg:/images/wx_moon.png", rx + 36, top + 88, 100, 100, "#B3A6F2")
-    uiText(g, rx + 160, top + 80, d.weather.temp.ToStr() + "°", 88, 300, "Outfit")
-    uiText(g, rx + 340, top + 96, wxLabel(d.weather.code), 30, 600, "Manrope", "#F4F1EA", rw - 380)
-    uiText(g, rx + 340, top + 140, "Low " + lo.ToStr() + "° · tomorrow " + d.weather.days[1].hi.ToStr() + "°", 24, 400, "Manrope", "#A9B1C4", rw - 380, "left", 2)
+    if d.weather <> invalid
+        lo = d.weather.temp
+        for each hr in d.weather.hours
+            if hr.t > d.now and hr.t <= d.now + 10 * 3600 and hr.temp < lo then lo = hr.temp
+        end for
+        uiText(g, rx + 160, top + 80, d.weather.temp.ToStr() + "°", 88, 300, "Outfit")
+        uiText(g, rx + 340, top + 96, wxLabel(d.weather.code), 30, 600, "Manrope", "#F4F1EA", rw - 380)
+        uiText(g, rx + 340, top + 140, "Low " + lo.ToStr() + "° · tomorrow " + d.weather.days[1].hi.ToStr() + "°", 24, 400, "Manrope", "#A9B1C4", rw - 380, "left", 2)
+    else
+        uiText(g, rx + 160, top + 100, "No forecast right now", 30, 500, "Manrope", "#A9B1C4", rw - 200) ' kept: the last good is over 3 h old
+    end if
     cy0 = top + 252
     uiCard(g, rx, cy0, rw, 268)
     uiLabel(g, rx + 40, cy0 + 32, "Coming up")
@@ -281,24 +294,103 @@ sub buildTonight(g as object, d as object)
     end if
     n = 0
     for each e in d.calendar
-        if e.start > d.now and n < 2 and yy < cy0 + 220
-            uiText(g, rx + 40, yy, e.title, 26, 600, "Manrope", "#F4F1EA", rw - 280)
-            uiText(g, rx + rw - 40, yy, tDayWord(e.start, d.today), 24, 400, "Manrope", "#A9B1C4", 220, "right")
+        if e.start > d.now and n < 4 and yy < cy0 + 220
+            dayText = tDayWord(e.start, d.today)
+            dayW = Int(uiTextWidth(g, dayText, 24, 400)) + 24 ' the title gets the rest
+            uiText(g, rx + 40, yy, e.title, 26, 600, "Manrope", "#F4F1EA", rw - 80 - dayW)
+            uiText(g, rx + rw - 40, yy, dayText, 24, 400, "Manrope", "#A9B1C4", dayW, "right")
             yy = yy + 46
             n = n + 1
         end if
     end for
-    ay = top + 564
-    uiLabel(g, 112, ay, "Your evening apps")
-    apps = d.apps
-    if apps = invalid or apps.Count() = 0 then apps = ["Netflix", "YouTube", "Prime Video", "Disney+", "Hulu", "Max"]
-    tw = gw(2)
-    for i = 0 to 5
-        if i >= apps.Count() then exit for
-        ax = gx(1 + i * 2)
-        border = "#222842"
-        if i = 0 then border = "#B3A6F2"
-        uiCard(g, ax, ay + 44, tw, 110, "#1A1F36", border, 22)
-        uiText(g, ax + tw / 2, ay + 82, apps[i], 30, 700, "Manrope", "#F4F1EA", tw - 24, "center")
-    end for
+    ' overnight: one plain card of hourly columns (not tiles: nothing here is a button)
+    ay = top + 548
+    slots = overnightHours(d)
+    if slots.Count() > 0
+        uiCard(g, gx(1), ay, gw(12), 168, "#131729", "#222842", 24)
+        uiLabel(g, gx(1) + 40, ay + 36, "Overnight", 24, "#B3A6F2")
+        uiText(g, gx(1) + 40, ay + 76, overnightSummary(d, slots), 24, 400, "Manrope", "#A9B1C4", 300, "left", 2)
+        cx0 = gx(1) + 380
+        colW = (gw(12) - 380 - 40) / slots.Count()
+        for i = 0 to slots.Count() - 1
+            hr = slots[i]
+            cx = cx0 + i * colW + colW / 2
+            uiText(g, cx, ay + 32, tClock(hr.t).Replace(":00", ""), 24, 600, "Manrope", "#A9B1C4", Int(colW), "center")
+            uiText(g, cx, ay + 66, hr.temp.ToStr() + "°", 44, 400, "Outfit", "#F4F1EA", Int(colW), "center")
+            rain = ""
+            if hr.rain >= 20 then rain = Int(hr.rain).ToStr() + "% rain"
+            uiText(g, cx, ay + 124, rain, 24, 500, "Manrope", "#9FC6EE", Int(colW), "center")
+        end for
+    end if
 end sub
+
+' Six hours from the next full hour, two apart (tonight into the morning).
+function overnightHours(d as object) as object
+    out = []
+    if d.weather = invalid then return out
+    for each hr in d.weather.hours
+        if hr.t > d.now and out.Count() < 6
+            if out.Count() = 0 or hr.t - out[out.Count() - 1].t >= 2 * 3600 then out.Push(hr)
+        end if
+    end for
+    return out
+end function
+
+' The low and rain over every hour the columns span (they show every other).
+function overnightSummary(d as object, slots as object) as string
+    lo = slots[0]
+    wet = false
+    last = slots[slots.Count() - 1].t
+    for each hr in d.weather.hours
+        if hr.t > d.now and hr.t <= last
+            if hr.temp < lo.temp then lo = hr
+            if hr.rain >= 40 then wet = true
+        end if
+    end for
+    s = "Lowest " + lo.temp.ToStr() + "° around " + tClock(lo.t).Replace(":00", "")
+    if wet then s = s + ". Rain likely."
+    return s
+end function
+
+' For a quiet night: tomorrow's first plan, sunrise, the morning low with a
+' frost or jacket hint, and the next tracked game. [{label, value}]
+function quietFacts(d as object) as object
+    tomorrow = d.today + 86400
+    out = []
+    plan = "Nothing on the family calendar"
+    for each e in d.calendar
+        if plan = "Nothing on the family calendar" and tDay(e.start) = tomorrow
+            if e.allDay then plan = e.title else plan = tClock(e.start).Replace(":00", "") + " · " + e.title
+        end if
+    end for
+    out.Push({label: "Tomorrow", value: plan})
+    if d.weather <> invalid
+        for each wd in d.weather.days
+            if wd.day = tomorrow then out.Push({label: "Sunrise", value: tClock(wd.sunrise) + " · sunset " + tClock(wd.sunset)})
+        end for
+        low = invalid
+        for each hr in d.weather.hours
+            if hr.t >= tomorrow + 5 * 3600 and hr.t <= tomorrow + 9 * 3600
+                if low = invalid or hr.temp < low then low = hr.temp
+            end if
+        end for
+        if low <> invalid then out.Push({label: "Morning", value: low.ToStr() + "° at the bus stop" + morningHint(low)})
+    end if
+    nextGame = invalid
+    for each gm in d.games
+        if nextGame = invalid and gm.state = "pre" and gm.start > d.now then nextGame = gm
+    end for
+    if nextGame <> invalid
+        out.Push({label: "Next game", value: nextGame.name + " · " + gameWhenShort(nextGame, d.today) + " " + nextGame.detail})
+    else
+        out.Push({label: "Next game", value: "None this week"})
+    end if
+    return out
+end function
+
+function morningHint(low as integer) as string
+    if low <= 32 then return ". Frost likely: cover plants."
+    if low <= 36 then return ". Frost possible."
+    if low <= 50 then return ". Jacket weather."
+    return ""
+end function

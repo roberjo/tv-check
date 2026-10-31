@@ -13,6 +13,7 @@ sub Main()
     scenarios = [
         {name: "morning", hours: 0, screens: ["briefing", "ambient", "gameday", "recap", "lake", "season", "board", "school", "weekend"]},
         {name: "evening", hours: 9, screens: ["tonight", "week", "sky"]},
+        {name: "gamenight", hours: 81, screens: ["tonight"]}, ' Wednesday 7 PM: Hawks at 7:30
         {name: "night", hours: 14, screens: ["night"]},
         {name: "warning", hours: 0, alerts: "alerts_warning.json", screens: ["alert", "radar"]}
     ]
@@ -83,3 +84,4 @@ function previewDerive(cfg as object) as object
     end for
     return d
 end function
+
