@@ -296,6 +296,41 @@ function dstTip(c as object, today as integer, sunset as integer) as string
     return t
 end function
 
+' --- late night -----------------------------------------------------------------
+
+' family.json "night": {"from": "22:00", "to": "06:00", "dim": 0.35}. Each key
+' is optional; "dim": 0 turns the dimming off. Returns minutes after midnight.
+function nightRule(cfg as dynamic) as object
+    rule = {from: 22 * 60, to: 6 * 60, dim: 0.35}
+    n = invalid
+    if cfg <> invalid then n = cfg.night
+    if type(n) <> "roAssociativeArray" then return rule
+    f = hhmmMinutes(n.from)
+    t = hhmmMinutes(n.to)
+    if f >= 0 then rule.from = f
+    if t >= 0 then rule.to = t
+    if GetInterface(n.dim, "ifToStr") <> invalid and not isText(n.dim) and type(n.dim) <> "roBoolean" and type(n.dim) <> "Boolean"
+        if n.dim >= 0 and n.dim <= 0.6 then rule.dim = n.dim ' past 0.6 the screens are unreadable
+    end if
+    return rule
+end function
+
+' "22:00" -> 1320; -1 when it isn't a time.
+function hhmmMinutes(v as dynamic) as integer
+    if type(v) <> "roString" and type(v) <> "String" then return -1
+    if not CreateObject("roRegex", "^([01]?\d|2[0-3]):[0-5]\d$", "").IsMatch(v) then return -1
+    parts = v.Split(":")
+    return parts[0].ToInt() * 60 + parts[1].ToInt()
+end function
+
+' True between rule.from and rule.to (wrapping past midnight) when dimming is on.
+function isLateNight(rule as dynamic, w as integer) as boolean
+    if rule = invalid or rule.dim <= 0 or rule.from = rule.to then return false
+    mins = (w mod 86400) \ 60
+    if rule.from < rule.to then return mins >= rule.from and mins < rule.to
+    return mins >= rule.from or mins < rule.to
+end function
+
 ' --- data sources ---------------------------------------------------------------
 
 ' Refresh interval (ttl) and the age after which data is dropped (maxAge), in seconds.

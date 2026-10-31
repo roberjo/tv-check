@@ -116,6 +116,31 @@ sub Main()
     check("briefing rows in time order", whens.Join(" | "), "Today 6 PM Family photo with Grandma | Tomorrow Garbage + yard waste | Tuesday 4 PM Casey band rehearsal | Friday Science fair registration deadline")
     texts = labelTexts(buildScreen("briefing", d))
     check("briefing heads-up has no repeats", texts.DoesExist("Rain likely Tuesday from about noon (65%).") and not texts.DoesExist("Tomorrow: garbage plus yard waste (no grass clippings). Curb by 7 AM."), true)
+    ' late night: a dark scrim over the screen, the clock above it
+    late = {}
+    late.Append(d)
+    late.now = d.today + 23 * 3600
+    g = buildScreen("briefing", late)
+    scrim = g.findNode("nightScrim")
+    check("late night: the scrim", scrim <> invalid and Abs(scrim.opacity - 0.35) < 0.01, true)
+    order = {}
+    for i = 0 to g.getChildCount() - 1
+        k = g.getChild(i)
+        if k.isSameNode(scrim) then order.scrim = i
+        if k.isSameNode(m.clockNodes.clock) then order.clock = i
+        if k.isSameNode(m.clockNodes.ampm) then order.ampm = i
+    end for
+    check("late night: the clock is above the scrim", order.clock > order.scrim and order.ampm > order.scrim, true)
+    check("late night: no scrim at 10 AM", buildScreen("briefing", d).findNode("nightScrim") = invalid, true)
+    m.lateNight = true
+    nightCover = wallpaperDim("briefing")
+    m.lateNight = false
+    check("late night: wallpapers dim more", nightCover > wallpaperDim("briefing"), true)
+    late.alerts = [{level: "warning", event: "Severe Thunderstorm Warning"}]
+    check("late night: a warning keeps the screen bright", buildScreen("briefing", late).findNode("nightScrim") = invalid, true)
+    late.alerts = []
+    late.night = {from: 1320, to: 360, dim: 0}
+    check("late night: dim 0 turns it off", buildScreen("briefing", late).findNode("nightScrim") = invalid, true)
     ' warning + rain reorders the app playlist
     feed("alerts", ["alerts_warning.json"])
     d = derive(cfg)

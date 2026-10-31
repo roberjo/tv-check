@@ -114,6 +114,7 @@ function buildScreen(id as string, d as object) as object
     m.clockNodes = invalid
     m.radarFrames = invalid
     m.wallpaperCredit = invalid
+    m.lateNight = id <> "alert" and id <> "night" and isLateNight(d.night, d.now) and not hasWarning(d)
     g = CreateObject("roSGNode", "Group")
     if id = "ambient" then buildAmbient(g, d)
     if id = "briefing" then buildBriefing(g, d)
@@ -130,6 +131,8 @@ function buildScreen(id as string, d as object) as object
     if id = "radar" then buildRadar(g, d)
     if id = "night" then buildNight(g, d)
     if id = "alert" then buildAlert(g, d)
+    ' late at night a dark scrim over everything but the clock (alerts stay bright)
+    if m.lateNight then dimForNight(g, d.night.dim)
     ' the photo's credit, bottom right (the scene hides it while its status line shows)
     ' (the license must stay readable: the "Photo:" label goes first, then the place)
     w = m.wallpaperCredit
@@ -149,3 +152,26 @@ function buildScreen(id as string, d as object) as object
     end if
     return g
 end function
+
+' True when a weather warning is in effect: then every screen stays bright.
+function hasWarning(d as object) as boolean
+    for each al in d.alerts
+        if al.level = "warning" then return true
+    end for
+    return false
+end function
+
+' A black scrim at the rule's strength, with the clock moved above it.
+sub dimForNight(g as object, amount as float)
+    scrim = uiRect(g, 0, 0, 1920, 1080, "#000000", amount)
+    scrim.id = "nightScrim"
+    c = m.clockNodes
+    if c = invalid then return
+    for each n in [c.clock, c.ampm]
+        parent = n.getParent()
+        if parent <> invalid
+            parent.removeChild(n)
+            g.appendChild(n)
+        end if
+    end for
+end sub

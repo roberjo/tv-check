@@ -157,6 +157,9 @@ class Renderer:
         op = opacity * node.get("opacity", 1.0)
         t = node["t"]
         if t == "Rectangle" and node.get("width") and node.get("height"):
+            if node.get("id") == "nightScrim":  # late night: the labels drawn so far sit under it
+                for lb in self.labels:
+                    lb["scrim"] = lb.get("scrim", 0) + (1 - lb.get("scrim", 0)) * op
             layer = Image.new("RGBA", (int(node["width"]), int(node["height"])), rgba(node.get("color", "0xFFFFFFFF"), op))
             self.canvas.alpha_composite(layer, (int(x), int(y)))
         elif t == "Poster" and node.get("uri"):
@@ -209,7 +212,8 @@ def lum(rgb):
 
 
 def audit(tree):
-    """Labels under 24 px, and contrast below WCAG against the brightest 2% behind each line."""
+    """Labels under 24 px, and contrast below WCAG against the brightest 2% behind each line
+    (labels under the late-night scrim are darkened by it, like on the TV)."""
     bg = Renderer(with_labels=False)
     bg.draw(tree)
     issues = []
@@ -226,6 +230,8 @@ def audit(tree):
             ls = sorted(lum(p) for p in px)
             worst = ls[int(len(ls) * 0.98) - 1]
             r, g, b, a = lb["color"]
+            k = 1 - lb.get("scrim", 0)  # a black scrim above the label darkens the text too
+            r, g, b = r * k, g * k, b * k
             # text alpha blends over the average background
             avg = [sum(p[i] for p in px) / len(px) for i in range(3)]
             text = [c * a / 255 + bgc * (1 - a / 255) for c, bgc in zip((r, g, b), avg)]

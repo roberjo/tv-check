@@ -6,6 +6,7 @@ function dumpNode(n as object) as object
         o.x = tr[0]
         o.y = tr[1]
     end if
+    if n.id <> "" then o.id = n.id
     for each f in ["width", "height", "color", "uri", "blendColor", "opacity", "visible", "text", "horizAlign", "wrap", "maxLines", "lineSpacing"]
         v = n[f]
         if f = "text" and v <> invalid then v = v.Replace(Chr(34), "{Q}") ' brs FormatJson doesn't escape quotes

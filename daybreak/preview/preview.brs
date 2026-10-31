@@ -15,6 +15,7 @@ sub Main()
         {name: "evening", hours: 9, screens: ["tonight", "week", "sky"]},
         {name: "gamenight", hours: 81, screens: ["tonight"]}, ' Wednesday 7 PM: Hawks at 7:30
         {name: "night", hours: 14, screens: ["night"]},
+        {name: "latenight", hours: 13, screens: ["tonight", "week", "briefing"]}, ' 11 PM in the app: dimmed, the clock bright
         {name: "warning", hours: 0, alerts: "alerts_warning.json", screens: ["alert", "radar"]}
     ]
     for each sc in scenarios

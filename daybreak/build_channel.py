@@ -19,6 +19,7 @@ import json
 import os
 import math
 import pathlib
+import re
 import subprocess
 import sys
 import zipfile
@@ -104,6 +105,20 @@ def curb_weekday():
     return WEEKDAYS.index(name)
 
 
+def night_json():
+    """family.json "night": {"from": "22:00", "to": "06:00", "dim": 0.35}, all optional."""
+    night = family.get("night") or {}
+    unknown = set(night) - {"from", "to", "dim"}
+    if unknown:
+        sys.exit(f"family.json night: unknown keys {sorted(unknown)} (known: dim, from, to)")
+    for k in ("from", "to"):
+        if k in night and not re.fullmatch(r"([01]?\d|2[0-3]):[0-5]\d", str(night[k])):
+            sys.exit(f"family.json night.{k} must be a 24-hour time like \"22:00\"")
+    if "dim" in night and not (isinstance(night["dim"], (int, float)) and 0 <= night["dim"] <= 0.6):
+        sys.exit("family.json night.dim must be a number from 0 (off) to 0.6")
+    return json.dumps(night)
+
+
 def write_config():
     members = ", ".join(
         "{" + ", ".join(f"{k}: {brs_val(v)}" for k, v in
@@ -121,6 +136,7 @@ function DaybreakConfig() as object
         curbWeekday: {curb_weekday()},
         place: ParseJson({brs_str(place_json())}),
         chores: ParseJson({brs_str(chores_json())}),
+        night: ParseJson({brs_str(night_json())}),
         gentleNews: {"false" if env.get("GENTLE_NEWS", "1").strip() == "0" else "true"},
         calendarUrl: {brs_str(env.get("FAMILY_CALENDAR_ICS", ""))},
         members: [{members}]

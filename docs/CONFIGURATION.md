@@ -29,6 +29,15 @@ Each member has a `name` (matched as a whole word in calendar titles), a `color`
 ## Curbside
 `"curbside": {"weekday": "Monday"}` is the household's pickup day. The rules themselves (alternating yard and bulky weeks, city holidays) are the City of LaGrange's, in `rules.brs`. Another town needs its own rules there, or `"place": {"curbside": null}` to turn curbside off.
 
+## Late night
+```json
+"night": {"from": "22:00", "to": "06:00", "dim": 0.35}
+```
+- **What it does:** from `from` to `to`, Daybreak lays a dark scrim over every screen at `dim` strength, and the wallpapers behind the screens get darker too. The clock stays at full brightness.
+- **Weather warnings** turn the dimming off: every screen stays bright while a warning is in effect.
+- **Each key is optional.** The defaults are shown above. `"dim": 0` turns dimming off, and the most is 0.6. The build checks the values.
+- **The screensaver** also has its own night clock from 11 PM to 5 AM.
+
 ## Place
 Without a `place` block, Daybreak uses its LaGrange, Georgia defaults (`placeDefaults()` in `channel/source/lib/rules.brs`). Any top-level key you set replaces the default. `null` turns off `lake`, `college` or `curbside`.
 

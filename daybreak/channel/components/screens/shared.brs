@@ -86,8 +86,10 @@ end sub
 ' more of it, card screens keep it a quiet texture behind the cards.
 function wallpaperDim(id as string) as float
     dims = {ambient: 0.55, briefing: 0.78, season: 0.7}
-    if dims.DoesExist(id) then return dims[id]
-    return 0.82
+    cover = 0.82
+    if dims.DoesExist(id) then cover = dims[id]
+    if m.lateNight = true then cover = cover + (1 - cover) / 2 ' late at night, half the photo's remaining light
+    return cover
 end function
 
 sub uiBackdrop(g as object, uri as string, fallback as string)
