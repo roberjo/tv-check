@@ -103,6 +103,12 @@ function isText(v as dynamic) as boolean
     return v <> invalid and GetInterface(v, "ifString") <> invalid
 end function
 
+' An integer or a float (ParseJson gives either), boxed or not; never invalid.
+function isNumber(v as dynamic) as boolean
+    t = type(v)
+    return t = "Integer" or t = "roInteger" or t = "roInt" or t = "LongInteger" or t = "roLongInteger" or t = "Float" or t = "roFloat" or t = "Double" or t = "roDouble"
+end function
+
 function isTrue(v as dynamic) as boolean
     t = type(v)
     if t = "Boolean" or t = "roBoolean" then return v
@@ -309,7 +315,7 @@ function nightRule(cfg as dynamic) as object
     t = hhmmMinutes(n.to)
     if f >= 0 then rule.from = f
     if t >= 0 then rule.to = t
-    if GetInterface(n.dim, "ifToStr") <> invalid and not isText(n.dim) and type(n.dim) <> "roBoolean" and type(n.dim) <> "Boolean"
+    if isNumber(n.dim)
         if n.dim >= 0 and n.dim <= 0.6 then rule.dim = n.dim ' past 0.6 the screens are unreadable
     end if
     return rule

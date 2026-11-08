@@ -17,6 +17,7 @@ All notable changes to Daybreak. The format follows [Keep a Changelog](https://k
 - Tonight's "Coming up" fits the titles by measuring the day name, and lists up to 4 items when there's room.
 
 ### Fixed
+- **No data at all when family.json has no `"night"` block** (found on the TV after #99): the missing `dim` passed the number check (`invalid` has `ifToStr`), and every refresh then failed in `derive()`. `nightRule()` now checks for a number with `isNumber()`, and the tests cover the empty block the TV gets.
 - The Briefing's family calendar steps a long title down to 24 px instead of cutting it ("Education Committee Meeti…").
 - **Tonight with no forecast** (for example, after more than 3 hours without weather) no longer fails to build. It shows "No forecast right now".
 - **Truncated names and titles** (#97):
